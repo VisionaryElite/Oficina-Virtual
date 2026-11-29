@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --ink: #141414;
+  --gold: #c6a15b;
+  --banner: #e7f6ee;
+  --pine: #146c43;
+}
+
+body {
+  min-height: 100vh;
+  background: #fff;
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.room-hotspot {
+  cursor: pointer;
+}
+
+.room-hotspot rect.card {
+  transition: fill 0.15s ease;
+}
+
+.room-hotspot:hover rect.card,
+.room-hotspot:focus-visible rect.card {
+  fill: #1d1d1d;
+}
+
+.room-hotspot:focus-visible {
+  outline: none;
+}
+
+.room-hotspot:focus-visible rect.card {
+  stroke: #c6a15b;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), 220px, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.confetti-bit {
+  position: absolute;
+  top: 28%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confetti-fall 1.15s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-bit {
+    animation: none;
+    opacity: 0;
+  }
+}

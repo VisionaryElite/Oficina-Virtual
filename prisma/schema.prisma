@@ -1,0 +1,158 @@
+// Proveedor local: sqlite, para arrancar con `npm run setup`.
+// `npm run build` ejecuta scripts/prepare-provider.mjs y, si DATABASE_URL
+// empieza por postgres, cambia esta línea a postgresql antes de generar el cliente.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("agente")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  departmentId String?
+  department   Department? @relation("HomeDept", fields: [departmentId], references: [id], onDelete: SetNull)
+  staffOf      Department[] @relation("StaffUser")
+  presence     Presence?
+  activities   Activity[]
+  questions    Question[]
+  sales        Sale[]
+  sessions     OnlineSession[]
+  visits       RoomVisit[]
+  answers      Question[] @relation("AnsweredBy")
+}
+
+model Department {
+  id          String  @id
+  name        String
+  subtitle    String
+  staffName   String  @default("")
+  staffUserId String?
+  staffUser   User?   @relation("StaffUser", fields: [staffUserId], references: [id], onDelete: SetNull)
+  sortOrder   Int     @default(0)
+  agents      User[]  @relation("HomeDept")
+}
+
+model Presence {
+  userId           String    @id
+  roomId           String
+  targetRoomId     String
+  moveStartedAt    DateTime?
+  moveDurationMs   Int       @default(0)
+  moveReason       String    @default("caminar")
+  moveDetail       String    @default("")
+  arrivalAnnounced Boolean   @default(true)
+  lastSeen         DateTime
+  onlineSince      DateTime
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OnlineSession {
+  id        String    @id @default(cuid())
+  userId    String
+  startedAt DateTime
+  endedAt   DateTime?
+  lastBeat  DateTime
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model RoomVisit {
+  id        String    @id @default(cuid())
+  userId    String
+  roomId    String
+  enteredAt DateTime
+  leftAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, enteredAt])
+  @@index([roomId, enteredAt])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  roomId    String?
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model Sale {
+  id         String   @id @default(cuid())
+  userId     String
+  clientName String
+  carrier    String
+  product    String
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model KnowledgeEntry {
+  id        String   @id @default(cuid())
+  title     String
+  category  String
+  content   String
+  keywords  String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AssistantRule {
+  id        String   @id @default(cuid())
+  kind      String
+  text      String
+  patterns  String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Question {
+  id           String    @id @default(cuid())
+  userId       String
+  text         String
+  answer       String    @default("")
+  adminReply   String    @default("")
+  status       String
+  roomId       String?
+  topic        String    @default("")
+  source       String    @default("")
+  createdAt    DateTime  @default(now())
+  answeredAt   DateTime?
+  answeredById String?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answeredBy   User?     @relation("AnsweredBy", fields: [answeredById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model BannerEvent {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  kind      String
+  userId    String?
+  roomId    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
