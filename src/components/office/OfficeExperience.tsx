@@ -6,13 +6,23 @@ import type { Messenger, OfficeState } from "@/components/office/types";
 import { CARRIERS, PRODUCTS, QUICK_ACTIONS } from "@/lib/constants";
 import { GEOMETRY, TOUR_ROOMS, isRoomId, travelMs, type RoomId } from "@/lib/office-layout";
 
+type AnswerCard = {
+  resumen: string;
+  pasos: string[];
+  enlaces: { etiqueta: string; url: string }[];
+  sala: string;
+  responsable: string;
+};
+
 type ChatItem = {
   id: string;
   text: string;
   answer: string;
+  card: AnswerCard | null;
   adminReply: string;
   status: string;
   topic: string;
+  roomId?: string | null;
   createdAt: string;
 };
 
@@ -42,6 +52,7 @@ export function OfficeExperience({
   const [localBanner, setLocalBanner] = useState<LocalBanner | null>(null);
   const seenBanner = useRef<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const returnToken = useRef(0);
 
   const roomName = useCallback(
     (id: string) => state?.rooms.find((room) => room.id === id)?.name ?? (isRoomId(id) ? GEOMETRY[id].name : id),
@@ -156,17 +167,33 @@ export function OfficeExperience({
     };
   }, [tour]);
 
-  async function goTo(roomId: string) {
+  function cancelReturn() {
+    returnToken.current += 1;
+  }
+
+  function scheduleReturn(roomId: string) {
+    if (!roomId || roomId === "sala") return;
+    cancelReturn();
+    const token = returnToken.current;
+    window.setTimeout(() => {
+      if (token !== returnToken.current) return;
+      void goTo("sala", "escritorio");
+    }, 20000);
+  }
+
+  async function goTo(roomId: string, motivo = "caminar") {
+    if (motivo !== "escritorio") cancelReturn();
     setActionsOpen(false);
     const response = await fetch("/api/presencia/mover", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ roomId }),
+      body: JSON.stringify({ roomId, motivo }),
     });
     await readState(response);
   }
 
   async function runAction(tipo: string) {
+    cancelReturn();
     setActionsOpen(false);
     const response = await fetch("/api/actividades", {
       method: "POST",
@@ -206,21 +233,38 @@ export function OfficeExperience({
     event.preventDefault();
     const text = draft.trim();
     if (text.length < 2) return;
+    const started = Date.now();
     setSending(true);
     setDraft("");
-    const response = await fetch("/api/chat", {
+    setError("");
+    const camino = await fetch("/api/chat/camino", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
     });
-    const data = (await response.json().catch(() => null)) as { error?: string; state?: OfficeState; question?: ChatItem } | null;
-    setSending(false);
-    if (!response.ok || !data) {
-      setError(data?.error || "Visionario no pudo responder.");
+    const caminoData = (await camino.json().catch(() => null)) as { error?: string; state?: OfficeState; roomId?: string | null } | null;
+    if (!camino.ok || !caminoData?.state) {
+      setSending(false);
+      setError(caminoData?.error || "No se pudo salir hacia la sala.");
       setDraft(text);
       return;
     }
+    setState(caminoData.state);
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, skipMove: true }),
+    });
+    const data = (await response.json().catch(() => null)) as { error?: string; state?: OfficeState } | null;
+    const waited = Date.now() - started;
+    if (waited < 2800) await new Promise((resolve) => window.setTimeout(resolve, 2800 - waited));
+    setSending(false);
+    if (!response.ok || !data) {
+      setError(data?.error || "Visionario no pudo responder.");
+      return;
+    }
     if (data.state) setState(data.state);
+    if (caminoData.roomId) scheduleReturn(caminoData.roomId);
     await loadChat();
   }
 
@@ -339,6 +383,18 @@ export function OfficeExperience({
             <p className="font-semibold">{banner.title}</p>
             <p className="text-[15px] leading-6">{banner.message}</p>
           </div>
+          {state?.agents.some((agent) => agent.isSelf && (agent.roomId !== "sala" || agent.targetRoomId !== "sala")) ? (
+            <button
+              type="button"
+              onClick={() => {
+                cancelReturn();
+                void goTo("sala", "escritorio");
+              }}
+              className="ml-auto shrink-0 rounded-full bg-[#146c43] px-3 py-1.5 text-sm font-medium text-white"
+            >
+              Volver a mi escritorio
+            </button>
+          ) : null}
         </div>
         {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
       </main>
@@ -363,13 +419,15 @@ export function OfficeExperience({
             {questions.map((question) => (
               <article key={question.id} className="space-y-2">
                 <p className="ml-8 rounded-2xl bg-[#111] px-3 py-2 text-sm text-white">{question.text}</p>
-                <div className="mr-6 rounded-2xl border border-black/10 px-3 py-2 text-sm leading-6">
-                  <p className="whitespace-pre-wrap">{question.answer}</p>
-                  <p className="mt-2 text-[11px] uppercase tracking-wide text-neutral-500">
-                    {statusLabel(question.status)}
-                    {question.topic ? ` · ${question.topic}` : ""}
-                  </p>
-                </div>
+                {question.card ? <AnswerCardView card={question.card} status={question.status} /> : (
+                  <div className="mr-6 rounded-2xl border border-black/10 px-3 py-2 text-sm leading-6">
+                    <p className="whitespace-pre-wrap">{question.answer}</p>
+                    <p className="mt-2 text-[11px] uppercase tracking-wide text-neutral-500">
+                      {statusLabel(question.status)}
+                      {question.topic ? ` · ${question.topic}` : ""}
+                    </p>
+                  </div>
+                )}
                 {question.adminReply ? (
                   <div className="mr-6 rounded-2xl bg-[#f7f1e4] px-3 py-2 text-sm leading-6">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8a6a2f]">Dirección</p>
@@ -378,7 +436,11 @@ export function OfficeExperience({
                 ) : null}
               </article>
             ))}
-            {sending ? <p className="text-sm text-neutral-500">Visionario está pensando…</p> : null}
+            {sending ? (
+              <p className="mr-6 rounded-2xl border border-dashed border-black/15 px-3 py-2 text-sm text-neutral-500">
+                Visionario está escribiendo…
+              </p>
+            ) : null}
             <div ref={bottomRef} />
           </div>
           <form onSubmit={(event) => void ask(event)} className="border-t border-black/5 p-3">
@@ -405,6 +467,35 @@ export function OfficeExperience({
       ) : null}
 
       {saleOpen ? <SaleModal onClose={() => setSaleOpen(false)} onDone={(next) => { setState(next); setSaleOpen(false); }} /> : null}
+    </div>
+  );
+}
+
+function AnswerCardView({ card, status }: { card: AnswerCard; status: string }) {
+  return (
+    <div className="mr-6 rounded-2xl border border-black/10 bg-white px-3 py-3 text-sm leading-6">
+      <p>{card.resumen}</p>
+      {card.pasos.length ? (
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          {card.pasos.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      ) : null}
+      {card.enlaces.length ? (
+        <ul className="mt-3 space-y-1">
+          {card.enlaces.map((link) => (
+            <li key={link.url}>
+              <a href={link.url} target="_blank" rel="noreferrer" className="font-medium underline">
+                {link.etiqueta}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="mt-3 text-xs text-neutral-500">
+        {statusLabel(status)} · {card.sala} · {card.responsable}
+      </p>
     </div>
   );
 }

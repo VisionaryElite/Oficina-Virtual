@@ -60,6 +60,7 @@ export async function buildDashboard(desde?: string | null, hasta?: string | nul
       enLinea: onlineSet.has(user.id),
       minutos: Math.round(minutesFor(user.id)),
       salas: Array.from(new Set(userVisits.map((visit) => deptName.get(visit.roomId) ?? visit.roomId))),
+      tiempos: roomMinutes(user.id, userVisits, deptName, start, end, now),
       preguntas: userQuestions.length,
       temas: Array.from(new Set(userQuestions.map((question) => question.topic).filter(Boolean))),
       ventas: userSales.length,
@@ -96,5 +97,37 @@ export async function buildDashboard(desde?: string | null, hasta?: string | nul
     },
     departamentos,
     agentes,
+    linea: [...activities]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 40)
+      .map((activity) => ({
+        id: activity.id,
+        userId: activity.userId,
+        nombre: users.find((user) => user.id === activity.userId)?.name ?? "Agente",
+        tipo: activity.type,
+        detalle: activity.detail,
+        sala: activity.roomId ? deptName.get(activity.roomId) ?? activity.roomId : "—",
+        cuando: activity.createdAt.toISOString(),
+      })),
   };
+}
+
+function roomMinutes(
+  userId: string,
+  visits: { userId: string; roomId: string; enteredAt: Date; leftAt: Date | null }[],
+  deptName: Map<string, string>,
+  start: Date,
+  end: Date,
+  now: Date,
+) {
+  const totals = new Map<string, number>();
+  for (const visit of visits) {
+    if (visit.userId !== userId) continue;
+    const from = Math.max(visit.enteredAt.getTime(), start.getTime());
+    const to = Math.min((visit.leftAt ?? now).getTime(), end.getTime());
+    if (to <= from) continue;
+    const name = deptName.get(visit.roomId) ?? visit.roomId;
+    totals.set(name, (totals.get(name) ?? 0) + (to - from) / 60000);
+  }
+  return [...totals.entries()].map(([sala, minutos]) => ({ sala, minutos: Math.round(minutos) }));
 }

@@ -84,6 +84,7 @@ export type ImportedEntry = {
   category: string;
   keywords: string;
   content: string;
+  links: string;
 };
 
 export function parseKnowledgeImport(raw: string): { entries: ImportedEntry[]; errors: string[] } {
@@ -96,6 +97,7 @@ export function parseKnowledgeImport(raw: string): { entries: ImportedEntry[]; e
     let category = "general";
     let title = "";
     let keywords = "";
+    let links: string[] = [];
     let body: string[] = [];
     const flush = () => {
       if (!title && body.join("").trim() === "" && !keywords) return;
@@ -113,6 +115,7 @@ export function parseKnowledgeImport(raw: string): { entries: ImportedEntry[]; e
         category,
         keywords: keywords.slice(0, 300),
         content: content.slice(0, 4000),
+        links: links.join("\n").slice(0, 1000),
       });
     };
     for (const line of text.split("\n")) {
@@ -123,6 +126,7 @@ export function parseKnowledgeImport(raw: string): { entries: ImportedEntry[]; e
         flush();
         title = "";
         keywords = "";
+        links = [];
         body = [];
         const found = categoryById(categoryLine[1].trim());
         if (!found) errors.push(`No conozco la categoría «${categoryLine[1].trim()}».`);
@@ -131,8 +135,10 @@ export function parseKnowledgeImport(raw: string): { entries: ImportedEntry[]; e
         flush();
         title = titleLine[1].trim();
         keywords = "";
+        links = [];
         body = [];
       } else if (words && title) keywords = words[1].trim();
+      else if (/^enlace\s*:/i.test(line) && title) links.push(line.replace(/^enlace\s*:\s*/i, "").trim());
       else body.push(line);
     }
     flush();
@@ -162,21 +168,32 @@ function parseLabeledBlock(block: string): { entry: ImportedEntry } | { error: s
     .replace(/palabras\s*:.+/i, "")
     .trim();
   if (content.length < 10) return { error: "el texto es demasiado corto." };
+  const linkLines = [...block.matchAll(/^enlace\s*:\s*(.+)$/gim)].map((match) => match[1].trim());
   return {
     entry: {
       title: titleLine[1].trim().slice(0, 120),
       category: found.id,
       keywords: (wordsLine?.[1] ?? "").trim().slice(0, 300),
-      content: content.slice(0, 4000),
+      content: content.replace(/^enlace\s*:.+$/gim, "").trim().slice(0, 4000),
+      links: linkLines.join("\n").slice(0, 1000),
     },
   };
 }
 
-export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: string; content: string }[] = [
+export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: string; content: string; links: string }[] = [
+  {
+    title: "Ejemplo – cómo someter una póliza en Americo",
+    category: "aseguradores",
+    keywords: "americo, someter, poliza, solicitud, portal",
+    links: "Portal de ejemplo | https://ejemplo.invalid/americo-portal",
+    content:
+      "ejemplo – reemplazar. Para someter una póliza en Americo usa el portal del carrier con tu código de agente y la solicitud del estado del cliente.\n1. Confirma en Contrataciones que tu código de Americo está activo.\n2. Abre el portal del enlace de ejemplo e inicia la solicitud.\n3. Si el portal no deja avanzar, avisa a Aseguradores solo con el nombre del cliente.",
+  },
   {
     title: "Ejemplo – reemplazar · Licencias",
     category: "licencias",
     keywords: "licencia, examen, estado",
+    links: "Guía de ejemplo | https://ejemplo.invalid/licencias",
     content:
       "ejemplo – reemplazar. Pega aquí el proceso real de licencias de la agencia. Mientras tanto, el orden general es estudiar, presentar el examen del estado y entregar la licencia a Contrataciones. No incluye fechas ni costos.",
   },
@@ -184,6 +201,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Academia",
     category: "academia",
     keywords: "academia, cranwell, curso, capacitacion",
+    links: "Academia de ejemplo | https://ejemplo.invalid/academia",
     content:
       "ejemplo – reemplazar. Describe cómo entra un agente a la academia y a quién avisa si no puede acceder. Cranwell es la plataforma de capacitación del equipo. No escribas contraseñas en el chat.",
   },
@@ -191,6 +209,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Contratos",
     category: "contratos",
     keywords: "contrato, alta, codigo",
+    links: "Formulario de ejemplo | https://ejemplo.invalid/contratos",
     content:
       "ejemplo – reemplazar. Describe el alta y qué papeles pide Contrataciones, sin números de contrato ni códigos de otras personas. Cada carrier tiene su propio proceso.",
   },
@@ -198,6 +217,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Visa",
     category: "visa",
     keywords: "visa, migracion, permiso",
+    links: "Nota de ejemplo | https://ejemplo.invalid/visa",
     content:
       "ejemplo – reemplazar. Indica a qué persona de Contrataciones se le consulta un tema de visa y qué datos no se pegan en el chat. Visionario no da asesoría migratoria.",
   },
@@ -205,6 +225,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Bonos",
     category: "bonos",
     keywords: "bono, incentivo",
+    links: "Guía de ejemplo | https://ejemplo.invalid/bonos",
     content:
       "ejemplo – reemplazar. Explica cómo se pide un bono y en qué sala, sin cifras. Los montos los confirma dirección.",
   },
@@ -212,6 +233,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Porcentajes de comisión",
     category: "porcentajes",
     keywords: "porcentaje, comision",
+    links: "",
     content:
       "ejemplo – reemplazar. Nota interna: Visionario no responde estas preguntas. La compensación de Family First Life no es la que muestra el carrier. La pregunta queda en Preguntas pendientes para que dirección conteste en persona.",
   },
@@ -219,6 +241,7 @@ export const PLACEHOLDER_ARTICLES: { title: string; category: string; keywords: 
     title: "Ejemplo – reemplazar · Tareas administrativas",
     category: "tareas",
     keywords: "tarea, administrativa, pendiente",
+    links: "Lista de ejemplo | https://ejemplo.invalid/tareas",
     content:
       "ejemplo – reemplazar. Lista las tareas que el agente puede cerrar solo y cuáles hay que escalar a dirección o a Auditoría.",
   },

@@ -158,8 +158,9 @@ async function createEntry(body: Record<string, unknown>) {
     return bad("Elige una categoría de Visionario.");
   }
   const keywords = String(body.keywords ?? "").trim().slice(0, 300);
+  const links = String(body.links ?? "").trim().slice(0, 1000);
   const entry = await prisma.knowledgeEntry.create({
-    data: { title: title.value!, content, category, keywords },
+    data: { title: title.value!, content, category, keywords, links },
   });
   return Response.json({ entry });
 }

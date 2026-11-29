@@ -156,6 +156,12 @@ export async function ensureVisionarioPack(prisma: PrismaClient) {
   for (const article of PLACEHOLDER_ARTICLES) {
     const found = await prisma.knowledgeEntry.findFirst({ where: { title: article.title } });
     if (!found) await prisma.knowledgeEntry.create({ data: article });
+    else if (article.links && (!found.links || found.content.includes("datos bancarios"))) {
+      await prisma.knowledgeEntry.update({
+        where: { id: found.id },
+        data: { links: article.links, content: article.content },
+      });
+    }
   }
   const rules = await prisma.assistantRule.findMany({ where: { kind: "prohibido" } });
   for (const rule of rules) {

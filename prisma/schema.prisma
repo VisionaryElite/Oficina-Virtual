@@ -112,6 +112,7 @@ model KnowledgeEntry {
   category  String
   content   String
   keywords  String   @default("")
+  links     String   @default("")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -130,6 +131,7 @@ model Question {
   userId       String
   text         String
   answer       String    @default("")
+  card         String    @default("")
   adminReply   String    @default("")
   status       String
   roomId       String?

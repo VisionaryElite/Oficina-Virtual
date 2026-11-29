@@ -10,15 +10,19 @@ import {
   answerLooksUnsafe,
   bestEntry,
   buildSystemPrompt,
+  cardFromGuide,
+  cardFromText,
   ESCALATION_MESSAGE,
   formatKnowledgeAnswer,
   keywordsFromQuestion,
   parseLlmJson,
+  parseResourceLinks,
   prohibitedHit,
   rankEntries,
   refusalMessage,
   staffAnswer,
   topicLabel,
+  type AnswerCard,
   type RuleLike,
 } from "@/lib/visionario-core";
 
@@ -67,7 +71,37 @@ export function visionarioMode() {
   return config ? `modelo (${config.provider})` : "base de conocimiento";
 }
 
-export async function answerQuestion(userId: string, text: string) {
+function staffOf(departments: { id: string; name: string; staffName: string }[], roomId: string | null) {
+  const department = departments.find((item) => item.id === roomId);
+  return {
+    sala: department?.name ?? "Oficina",
+    responsable: department?.staffName?.trim() || "Por asignar",
+  };
+}
+
+export async function beginQuestionWalk(userId: string, text: string) {
+  const trimmed = text.trim();
+  const commission = asksCommissionPercentage(trimmed);
+  const classified = classifyRoom(trimmed);
+  const roomId = commission ? "finanzas" : classified.roomId;
+  await prisma.activity.create({
+    data: {
+      userId,
+      type: "pregunta",
+      roomId,
+      detail: trimmed.slice(0, 180),
+    },
+  });
+  if (roomId && isRoomId(roomId)) {
+    const detail = commission
+      ? "Consulta de porcentaje escalada a dirección."
+      : "Va hacia la sala mientras Visionario responde.";
+    await startMove(userId, roomId, "consulta", detail);
+  }
+  return { roomId };
+}
+
+export async function answerQuestion(userId: string, text: string, options?: { skipMove?: boolean }) {
   const trimmed = text.trim();
   const [rules, entries, departments] = await Promise.all([
     prisma.assistantRule.findMany(),
@@ -87,8 +121,14 @@ export async function answerQuestion(userId: string, text: string) {
         source: "escalada",
       },
     });
-    await startMove(userId, "finanzas", "consulta", "Consulta de porcentaje escalada a dirección.");
-    return { question, moved: true };
+    const who = staffOf(departments, "finanzas");
+    const card = cardFromText(COMMISSION_ESCALATION_MESSAGE, who.sala, "Dirección", []);
+    card.pasos = ["Dirección te responde en Preguntas pendientes."];
+    await prisma.question.update({ where: { id: question.id }, data: { card: JSON.stringify(card) } });
+    if (!options?.skipMove) {
+      await startMove(userId, "finanzas", "consulta", "Consulta de porcentaje escalada a dirección.");
+    }
+    return { question: { ...question, card: JSON.stringify(card) }, moved: !options?.skipMove };
   }
 
   const classified = classifyRoom(trimmed);
@@ -118,6 +158,7 @@ export async function answerQuestion(userId: string, text: string) {
   let answer = "";
   let status: "answered" | "escalated" = "answered";
   let source = "kb";
+  let guide: (typeof entries)[number] | null = null;
 
   if (directStaff && !answerLooksUnsafe(directStaff) && !prohibitedHit(directStaff, activeRules)) {
     answer = directStaff;
@@ -126,6 +167,7 @@ export async function answerQuestion(userId: string, text: string) {
     const usable = entries.filter((entry) => entry.category !== "porcentajes");
     const ranked = rankEntries(trimmed, usable);
     const top = bestEntry(trimmed, usable);
+    guide = top?.entry ?? null;
     if (llmConfig()) {
       try {
         const context = ranked
@@ -172,11 +214,19 @@ export async function answerQuestion(userId: string, text: string) {
     }
   }
 
+  const who = staffOf(departments, roomId);
+  const card: AnswerCard =
+    source === "kb" && guide
+      ? cardFromGuide(guide, who.sala, who.responsable)
+      : cardFromText(answer, who.sala, status === "escalated" ? "Dirección" : who.responsable, guide ? parseResourceLinks(guide.links ?? "") : []);
+  if (status === "escalated") card.pasos = ["Dirección te responde en Preguntas pendientes."];
+
   const question = await prisma.question.create({
     data: {
       userId,
       text: trimmed,
       answer,
+      card: JSON.stringify(card),
       status,
       roomId,
       topic,
@@ -184,16 +234,16 @@ export async function answerQuestion(userId: string, text: string) {
     },
   });
 
-  if (roomId && isRoomId(roomId)) {
+  if (!options?.skipMove && roomId && isRoomId(roomId)) {
     const detail = status === "escalated" ? "Consulta escalada al equipo." : "Consultó a Visionario.";
     await startMove(userId, roomId, "consulta", detail);
-  } else {
+  } else if (!options?.skipMove && !roomId) {
     await prisma.activity.create({
       data: { userId, type: "pregunta", detail: topic },
     });
   }
 
-  return { question, moved: Boolean(roomId && isRoomId(roomId)) };
+  return { question, moved: Boolean(!options?.skipMove && roomId && isRoomId(roomId)) };
 }
 
 export async function resolveQuestion(adminId: string, questionId: string, reply: string, saveToKb: boolean) {

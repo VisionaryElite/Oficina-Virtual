@@ -23,6 +23,19 @@ No hace falta Vercel ni una base en internet. Todo queda en un archivo de tu má
 
 Para ver **dos avatares a la vez**, deja tu sesión abierta y entra con el agente de prueba en una ventana de incógnito.
 
+## Prueba guiada
+
+Haz esto en orden, con el agente de prueba. Así se ve el recorrido completo.
+
+1. Entra con `agente@visionaryelite.com` / `Agente1234!`. Se abre la oficina. Pulsa **Visionario**.
+2. Escribe `cómo someto una póliza en Americo` y pulsa **Enviar**.
+3. En ese instante el avatar se levanta y camina a **Aseguradores**. Al mismo tiempo Visionario muestra «está escribiendo…». Las dos cosas pasan juntas.
+4. La respuesta llega en una ficha: un resumen, los pasos, un enlace marcado como ejemplo y quién lo atiende (Aseguradores).
+5. Pulsa **Volver a mi escritorio**, o espera unos segundos: el avatar regresa solo a su puesto.
+6. Sal y entra como administrador (`admin@visionaryelite.com` / `Admin1234!`). Abre **Tablero**. Ahí está el movimiento, el tiempo en Aseguradores, la pregunta y la línea de actividad.
+
+Las guías dicen «ejemplo – reemplazar». Las reales se pegan en **Tablero → Conocimiento**, con sus enlaces. Los porcentajes de comisión no se responden: quedan en Preguntas pendientes.
+
 Para apagarla, cierra la ventana negra o pulsa Ctrl+C. La próxima vez vuelve a hacer doble clic: no borra las cuentas que hayas creado.
 
 ## Qué probar, en este orden

@@ -115,13 +115,14 @@ async function updateEntry(id: string, body: Record<string, unknown>) {
   const content = String(body.content ?? "").trim();
   const category = String(body.category ?? "general");
   const keywords = String(body.keywords ?? "").trim().slice(0, 300);
+  const links = String(body.links ?? "").trim().slice(0, 1000);
   if (title.length < 3 || content.length < 10) return bad("Falta título o texto.");
   if (!isKnowledgeCategory(category) && category !== "general" && !isRoomId(category)) {
     return bad("Elige una categoría de Visionario.");
   }
   const entry = await prisma.knowledgeEntry.update({
     where: { id },
-    data: { title, content, category, keywords },
+    data: { title, content, category, keywords, links },
   });
   return Response.json({ entry });
 }

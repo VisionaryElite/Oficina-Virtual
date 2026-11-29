@@ -17,6 +17,7 @@ type Summary = {
     minutosEnLinea: number;
   };
   departamentos: { id: string; name: string; carga: number; visitas: number; preguntas: number }[];
+  linea: { id: string; nombre: string; tipo: string; detalle: string; sala: string; cuando: string }[];
   agentes: {
     id: string;
     name: string;
@@ -27,6 +28,7 @@ type Summary = {
     enLinea: boolean;
     minutos: number;
     salas: string[];
+    tiempos: { sala: string; minutos: number }[];
     preguntas: number;
     temas: string[];
     ventas: number;
@@ -145,7 +147,14 @@ export default function AdminHomePage() {
                     </td>
                     <td className="px-4 py-3">{agent.enLinea ? "Sí" : "No"}</td>
                     <td className="px-4 py-3">{formatMinutes(agent.minutos)}</td>
-                    <td className="px-4 py-3">{agent.salas.length ? agent.salas.join(", ") : "—"}</td>
+                    <td className="px-4 py-3">
+                      {agent.salas.length ? agent.salas.join(", ") : "—"}
+                      {agent.tiempos?.length ? (
+                        <span className="block text-xs text-neutral-500">
+                          {agent.tiempos.map((item) => `${item.sala} ${item.minutos} min`).join(" · ")}
+                        </span>
+                      ) : null}
+                    </td>
                     <td className="px-4 py-3">
                       {agent.preguntas}
                       {agent.temas.length ? <span className="block text-xs text-neutral-500">{agent.temas.join(", ")}</span> : null}
@@ -156,6 +165,17 @@ export default function AdminHomePage() {
                 ))}
               </tbody>
             </table>
+            <h2 className="px-4 pt-2 text-sm font-semibold">Línea de actividad</h2>
+            <ul className="divide-y divide-black/5">
+              {(data.linea ?? []).length === 0 ? <li className="px-4 py-3 text-sm text-neutral-500">Todavía no hay movimientos en estas fechas.</li> : null}
+              {(data.linea ?? []).map((item) => (
+                <li key={item.id} className="px-4 py-3 text-sm">
+                  <p className="font-medium">{item.nombre} · {activityLabel(item.tipo)}</p>
+                  <p className="text-neutral-600">{item.sala}{item.detalle ? ` · ${item.detalle}` : ""}</p>
+                  <p className="text-xs text-neutral-400">{formatWhen(item.cuando)}</p>
+                </li>
+              ))}
+            </ul>
             {data.agentes.every((agent) => agent.minutos === 0 && agent.preguntas === 0 && agent.ventas === 0) ? (
               <p className="px-4 py-4 text-sm text-neutral-600">
                 Todavía no hay actividad en estas fechas. Entra a la oficina, registra una venta o pregunta a Visionario, y vuelve aquí.
@@ -168,6 +188,28 @@ export default function AdminHomePage() {
       )}
     </div>
   );
+}
+
+function activityLabel(type: string) {
+  const labels: Record<string, string> = {
+    pregunta: "Preguntó",
+    consulta: "Salió a consultar",
+    llegada: "Llegó",
+    escritorio: "Volvió al escritorio",
+    caminar: "Cambió de sala",
+    venta: "Registró una venta",
+    entrada: "Entró",
+    capacitacion: "Pidió capacitación",
+    contratos: "Fue a contratos",
+    soporte: "Pidió soporte",
+    carrier: "Consultó un carrier",
+    retencion: "Llevó una retención",
+    comisiones: "Consultó comisiones",
+    auditoria: "Pidió revisión",
+    marketing: "Pidió material",
+    proceso: "Revisó un cierre",
+  };
+  return labels[type] ?? type;
 }
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {

@@ -10,12 +10,14 @@ type Entry = {
   category: string;
   content: string;
   keywords: string;
+  links: string;
 };
 
-const blank = { title: "", category: "licencias", content: "", keywords: "" };
+const blank = { title: "", category: "licencias", content: "", keywords: "", links: "" };
 const IMPORT_EXAMPLE = `# Bonos
 ## Cómo se pide un bono
 palabras: bono, incentivo
+enlace: Guía de ejemplo | https://ejemplo.invalid/bonos
 ejemplo – reemplazar
 Pega aquí el proceso real, sin cifras.
 
@@ -143,7 +145,11 @@ export default function KnowledgePage() {
           <input value={form.keywords} onChange={(event) => setForm({ ...form, keywords: event.target.value })} className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" />
         </label>
         <label className="block text-sm">
-          Texto
+          Enlaces, uno por línea: nombre | https://…
+          <textarea value={form.links} onChange={(event) => setForm({ ...form, links: event.target.value })} rows={2} className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" placeholder="Portal de ejemplo | https://ejemplo.invalid/guia" />
+        </label>
+        <label className="block text-sm">
+          Texto. Los pasos van numerados: 1. 2. 3.
           <textarea required rows={5} value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" />
         </label>
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
@@ -163,7 +169,7 @@ export default function KnowledgePage() {
                   type="button"
                   onClick={() => {
                     setEditing(entry.id);
-                    setForm({ title: entry.title, category: entry.category, content: entry.content, keywords: entry.keywords });
+                    setForm({ title: entry.title, category: entry.category, content: entry.content, keywords: entry.keywords, links: entry.links ?? "" });
                   }}
                   className="rounded-full border border-black/15 px-3 py-1.5"
                 >

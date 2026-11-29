@@ -13,6 +13,15 @@ export type EntryLike = {
   category: string;
   content: string;
   keywords: string;
+  links?: string;
+};
+
+export type AnswerCard = {
+  resumen: string;
+  pasos: string[];
+  enlaces: { etiqueta: string; url: string }[];
+  sala: string;
+  responsable: string;
 };
 
 export type RankedEntry<T> = { entry: T; score: number; strong: number; bodyHits: number };
@@ -94,6 +103,40 @@ export function bestEntry<T extends EntryLike>(question: string, entries: T[]): 
 
 export function formatKnowledgeAnswer(entry: EntryLike): string {
   return `${entry.content.trim()}\n\nFuente: ${entry.title}.`;
+}
+
+export function parseResourceLinks(raw: string): { etiqueta: string; url: string }[] {
+  const links: { etiqueta: string; url: string }[] = [];
+  for (const line of raw.split(/\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const pieces = trimmed.split("|").map((part) => part.trim());
+    const url = pieces.length > 1 ? pieces[1] : pieces[0];
+    const etiqueta = pieces.length > 1 ? pieces[0] : "Recurso";
+    if (!/^https?:\/\//i.test(url)) continue;
+    links.push({ etiqueta: etiqueta || "Recurso", url });
+  }
+  return links;
+}
+
+export function cardFromGuide(entry: EntryLike, sala: string, responsable: string): AnswerCard {
+  const lines = entry.content
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const pasos = lines.filter((line) => /^\d+[\.\)]\s/.test(line)).map((line) => line.replace(/^\d+[\.\)]\s*/, ""));
+  const resumen = lines.filter((line) => !/^\d+[\.\)]\s/.test(line)).join(" ");
+  return {
+    resumen: resumen || entry.content.trim(),
+    pasos,
+    enlaces: parseResourceLinks(entry.links ?? ""),
+    sala,
+    responsable: responsable.trim() || "Por asignar",
+  };
+}
+
+export function cardFromText(resumen: string, sala: string, responsable: string, enlaces: { etiqueta: string; url: string }[] = []): AnswerCard {
+  return { resumen, pasos: [], enlaces, sala, responsable };
 }
 
 export function parseLlmJson(raw: string): { respuesta: string; escalar: boolean } | null {

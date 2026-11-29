@@ -196,6 +196,8 @@ export async function startMove(userId: string, roomId: RoomId, reason: string, 
   }
   if (!presence) return;
 
+  if (!presence.arrivalAnnounced && presence.targetRoomId === roomId) return;
+
   if (!presence.arrivalAnnounced && presence.roomId !== presence.targetRoomId) {
     await finishArrival(userId, true);
     presence = await prisma.presence.findUnique({
