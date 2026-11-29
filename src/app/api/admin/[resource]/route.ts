@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { buildDashboard } from "@/lib/dashboard";
 import { prisma } from "@/lib/db";
+import { isKnowledgeCategory, parseKnowledgeImport } from "@/lib/kb-categories";
 import { isRoomId } from "@/lib/office-layout";
 
 export const dynamic = "force-dynamic";
@@ -100,7 +101,10 @@ export async function POST(request: Request, context: { params: Promise<{ resour
 
   try {
     if (resource === "agentes") return await createAgent(body);
-    if (resource === "conocimiento") return await createEntry(body);
+    if (resource === "conocimiento") {
+      if (typeof body.importText === "string") return importEntries(body.importText);
+      return await createEntry(body);
+    }
     if (resource === "reglas") return await createRule(body);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -150,12 +154,23 @@ async function createEntry(body: Record<string, unknown>) {
   const content = String(body.content ?? "").trim();
   if (content.length < 10 || content.length > 4000) return bad("El texto de la guía es demasiado corto.");
   const category = String(body.category ?? "general");
-  if (category !== "general" && !isRoomId(category)) return bad("Elige una sala para esta guía.");
+  if (!isKnowledgeCategory(category) && category !== "general" && !isRoomId(category)) {
+    return bad("Elige una categoría de Visionario.");
+  }
   const keywords = String(body.keywords ?? "").trim().slice(0, 300);
   const entry = await prisma.knowledgeEntry.create({
     data: { title: title.value!, content, category, keywords },
   });
   return Response.json({ entry });
+}
+
+async function importEntries(importText: string) {
+  const parsed = parseKnowledgeImport(importText);
+  if (!parsed.entries.length) {
+    return bad(parsed.errors[0] || "No encontré guías para importar.");
+  }
+  await prisma.knowledgeEntry.createMany({ data: parsed.entries });
+  return Response.json({ created: parsed.entries.length, errors: parsed.errors });
 }
 
 async function createRule(body: Record<string, unknown>) {

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { isKnowledgeCategory } from "@/lib/kb-categories";
 import { isRoomId } from "@/lib/office-layout";
 import { resolveQuestion } from "@/lib/visionario";
 
@@ -115,7 +116,9 @@ async function updateEntry(id: string, body: Record<string, unknown>) {
   const category = String(body.category ?? "general");
   const keywords = String(body.keywords ?? "").trim().slice(0, 300);
   if (title.length < 3 || content.length < 10) return bad("Falta título o texto.");
-  if (category !== "general" && !isRoomId(category)) return bad("Elige una sala.");
+  if (!isKnowledgeCategory(category) && category !== "general" && !isRoomId(category)) {
+    return bad("Elige una categoría de Visionario.");
+  }
   const entry = await prisma.knowledgeEntry.update({
     where: { id },
     data: { title, content, category, keywords },

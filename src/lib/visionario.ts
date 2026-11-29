@@ -1,3 +1,8 @@
+import {
+  asksCommissionPercentage,
+  categoryById,
+  COMMISSION_ESCALATION_MESSAGE,
+} from "@/lib/kb-categories";
 import { prisma } from "@/lib/db";
 import { classifyRoom, isRoomId } from "@/lib/office-layout";
 import { startMove } from "@/lib/presence";
@@ -70,6 +75,22 @@ export async function answerQuestion(userId: string, text: string) {
     prisma.department.findMany({ orderBy: { sortOrder: "asc" } }),
   ]);
   const activeRules = rules.filter((rule) => rule.active) as RuleLike[];
+  if (asksCommissionPercentage(trimmed)) {
+    const question = await prisma.question.create({
+      data: {
+        userId,
+        text: trimmed,
+        answer: COMMISSION_ESCALATION_MESSAGE,
+        status: "escalated",
+        roomId: "finanzas",
+        topic: "Porcentajes de comisión",
+        source: "escalada",
+      },
+    });
+    await startMove(userId, "finanzas", "consulta", "Consulta de porcentaje escalada a dirección.");
+    return { question, moved: true };
+  }
+
   const classified = classifyRoom(trimmed);
   const roomId = classified.score > 0 ? classified.roomId : null;
   const topic = topicLabel(roomId, departments);
@@ -102,8 +123,9 @@ export async function answerQuestion(userId: string, text: string) {
     answer = directStaff;
     source = "equipo";
   } else {
-    const ranked = rankEntries(trimmed, entries);
-    const top = bestEntry(trimmed, entries);
+    const usable = entries.filter((entry) => entry.category !== "porcentajes");
+    const ranked = rankEntries(trimmed, usable);
+    const top = bestEntry(trimmed, usable);
     if (llmConfig()) {
       try {
         const context = ranked
@@ -195,7 +217,7 @@ export async function resolveQuestion(adminId: string, questionId: string, reply
     await prisma.knowledgeEntry.create({
       data: {
         title: question.text.slice(0, 90),
-        category: question.roomId || "general",
+        category: categoryById(question.topic)?.id ?? question.roomId ?? "general",
         content: text,
         keywords: keywordsFromQuestion(question.text),
       },

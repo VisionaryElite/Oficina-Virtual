@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { classifyRoom } from "./office-layout";
+import { asksCommissionPercentage, parseKnowledgeImport, roomForCategory } from "./kb-categories";
 import {
   answerLooksUnsafe,
   bestEntry,
@@ -67,6 +68,42 @@ test("sabe decir quién está a cargo sin inventar un porcentaje", () => {
   ]);
   assert.match(answer ?? "", /Miguel Torres/);
   assert.equal(answerLooksUnsafe(answer ?? ""), false);
+});
+
+test("un porcentaje de comisión se reconoce para escalarlo y no para contestarlo", () => {
+  assert.equal(asksCommissionPercentage("¿Cuál es el porcentaje de comisión del primer año?"), true);
+  assert.equal(asksCommissionPercentage("¿Cuánto gano con National Life?"), true);
+  assert.equal(asksCommissionPercentage("¿Cómo funciona la licencia?"), false);
+  assert.equal(asksCommissionPercentage("¿Cómo pido un bono, sin cifras?"), false);
+});
+
+test("las categorías del cerebro caen en la sala correcta", () => {
+  assert.equal(roomForCategory("academia"), "universidad");
+  assert.equal(roomForCategory("licencias"), "universidad");
+  assert.equal(roomForCategory("contratos"), "contrataciones");
+  assert.equal(roomForCategory("visa"), "contrataciones");
+  assert.equal(roomForCategory("bonos"), "finanzas");
+  assert.equal(roomForCategory("porcentajes"), "finanzas");
+  assert.equal(roomForCategory("tareas"), "auditoria");
+});
+
+test("se pueden pegar varias guías en un solo texto", () => {
+  const parsed = parseKnowledgeImport(`# Bonos
+## Cómo se pide un bono
+palabras: bono, incentivo
+ejemplo – reemplazar
+Describe el paso sin cifras.
+
+# Contratos
+## Alta
+palabras: contrato
+ejemplo – reemplazar
+Lista los papeles que pide Contrataciones.`);
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(parsed.entries.length, 2);
+  assert.equal(parsed.entries[0].category, "bonos");
+  assert.equal(parsed.entries[1].category, "contratos");
+  assert.match(parsed.entries[0].content, /sin cifras/);
 });
 
 test("interpreta el JSON del modelo y arma palabras clave", () => {

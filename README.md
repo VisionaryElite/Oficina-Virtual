@@ -31,7 +31,7 @@ Para apagarla, cierra la ventana negra o pulsa Ctrl+C. La próxima vez vuelve a 
 2. Pulsa **Ver recorrido**. El mensajero camina entre las salas y el aviso verde dice cuándo llega.
 3. Pulsa una sala del plano, o en 3D el piso de un departamento, o **Registrar actividad**, y mira caminar a tu avatar.
 4. Pulsa **Registrar una venta**. Hay una celebración en la sala. No pidas primas ni comisiones: el registro no las usa.
-5. Abre **Visionario** y pregunta, por ejemplo: «¿Cómo funciona la licencia?». Responde con la guía y el avatar va a Universidad Visionary.
+5. Abre **Visionario** y pregunta, por ejemplo: «¿Cómo funciona la licencia?». Responde con la guía y el avatar va a Universidad Visionary. Si preguntas un porcentaje de comisión, no responde: la deja en Preguntas pendientes para que tú contestes. Las guías nuevas dicen «ejemplo – reemplazar»; se pegan de una vez en **Tablero → Conocimiento**.
 6. Pregunta algo que no está en las guías, por ejemplo: «¿El recordatorio de citas ya está activo?». Visionario dice que la escaló.
 7. Entra al **Tablero → Preguntas**, responde y, si quieres, márcala para guardarla en la base. Vuelve al chat del agente: la respuesta ya está.
 8. Pregunta «¿Cuál es el porcentaje de comisión?». Visionario se niega. Esa regla se edita en **Tablero → Reglas**.

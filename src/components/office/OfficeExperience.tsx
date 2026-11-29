@@ -357,7 +357,7 @@ export function OfficeExperience({
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {questions.length === 0 ? (
               <p className="text-sm leading-6 text-neutral-600">
-                Puedes preguntar por licencias, contratos, carriers o el proceso de venta. Visionario no inventa comisiones ni promete emisiones.
+                Puedes preguntar por licencias, academia, contratos, visa, bonos o tareas. Si preguntas un porcentaje de comisión, lo ve dirección y te responde en persona.
               </p>
             ) : null}
             {questions.map((question) => (

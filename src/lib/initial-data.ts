@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import type { PrismaClient } from "@prisma/client";
+import { PLACEHOLDER_ARTICLES } from "./kb-categories";
 import { DEMO_ACCOUNTS } from "./constants";
 import { GEOMETRY, ROOM_IDS } from "./office-layout";
 
@@ -130,8 +131,13 @@ const RULES: { kind: string; text: string; patterns: string }[] = [
   },
   {
     kind: "prohibido",
-    text: "No inventes ni cites porcentajes de comisión, primas concretas ni números de póliza.",
-    patterns: "porcentaje de comision, cuanto gano, prima exacta, numero de poliza",
+    text: "No respondas porcentajes de comisión. Esas preguntas se escalan a dirección: la compensación de Family First Life no es la que muestra el carrier.",
+    patterns: "",
+  },
+  {
+    kind: "prohibido",
+    text: "No inventes primas concretas ni números de póliza.",
+    patterns: "prima exacta, numero de poliza",
   },
   {
     kind: "prohibido",
@@ -145,9 +151,34 @@ const RULES: { kind: string; text: string; patterns: string }[] = [
   },
 ];
 
+/** Agrega las guías marcadas como ejemplo si todavía no están, sin borrar nada. */
+export async function ensureVisionarioPack(prisma: PrismaClient) {
+  for (const article of PLACEHOLDER_ARTICLES) {
+    const found = await prisma.knowledgeEntry.findFirst({ where: { title: article.title } });
+    if (!found) await prisma.knowledgeEntry.create({ data: article });
+  }
+  const rules = await prisma.assistantRule.findMany({ where: { kind: "prohibido" } });
+  for (const rule of rules) {
+    const parts = rule.patterns
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const kept = parts.filter((part) => !/porcentaje de comision|cuanto gano/i.test(part.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()));
+    if (kept.length === parts.length) continue;
+    await prisma.assistantRule.update({
+      where: { id: rule.id },
+      data: {
+        patterns: kept.join(", "),
+        text: "No respondas porcentajes de comisión. Esas preguntas se escalan a dirección: la compensación de Family First Life no es la que muestra el carrier.",
+      },
+    });
+  }
+}
+
 export async function seedInitial(prisma: PrismaClient) {
   const existing = await prisma.user.count();
   if (existing > 0) {
+    await ensureVisionarioPack(prisma);
     return { created: false as const };
   }
 
@@ -192,7 +223,7 @@ export async function seedInitial(prisma: PrismaClient) {
     data: { staffUserId: admin.id, staffName: admin.name },
   });
 
-  await prisma.knowledgeEntry.createMany({ data: ARTICLES });
+  await prisma.knowledgeEntry.createMany({ data: [...ARTICLES, ...PLACEHOLDER_ARTICLES] });
   await prisma.assistantRule.createMany({ data: RULES.map((rule) => ({ ...rule, active: true })) });
 
   await prisma.bannerEvent.create({

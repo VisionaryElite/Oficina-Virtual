@@ -1,4 +1,5 @@
-import { classifyRoom, normalizeText, type RoomId } from "@/lib/office-layout";
+import { roomForCategory } from "@/lib/kb-categories";
+import { classifyRoom, isRoomId, normalizeText, type RoomId } from "@/lib/office-layout";
 
 export type RuleLike = {
   kind: string;
@@ -76,7 +77,8 @@ export function rankEntries<T extends EntryLike>(question: string, entries: T[])
         else if (hayBody.includes(token) || hayTitle.includes(token)) bodyHits += 1;
       }
       const category = classifyRoom(question).roomId;
-      const score = strong * 4 + bodyHits + (category && entry.category === category ? 1 : 0);
+      const entryRoom = roomForCategory(entry.category);
+      const score = strong * 4 + bodyHits + (category && entryRoom === category ? 1 : 0);
       return { entry, score, strong, bodyHits };
     })
     .filter((row) => row.strong > 0 || row.bodyHits > 0)
@@ -162,7 +164,9 @@ export function buildSystemPrompt(rules: RuleLike[]): string {
     "",
     "Usa solo la base de conocimiento y la lista de responsables que vienen en el mensaje.",
     "Si el dato no está ahí, responde con escalar=true y una respuesta vacía.",
+    "Si la pregunta pide un porcentaje de comisión, no lo calcules ni lo cites: responde con escalar=true.",
     "No inventes porcentajes, primas, comisiones, números de póliza ni datos de clientes.",
+    "La compensación de Family First Life no es la cifra que muestra el carrier.",
     'Responde únicamente JSON con esta forma: {"respuesta":"...","escalar":false}',
   ].join("\n");
 }

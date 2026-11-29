@@ -66,7 +66,7 @@ export default function RulesPage() {
     <div>
       <h1 className="text-2xl font-semibold">Reglas de Visionario</h1>
       <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-        Lo permitido entra en la instrucción del asistente. Lo prohibido, además, se bloquea si la pregunta contiene las palabras que indiques.
+        Lo permitido entra en la instrucción del asistente. Lo prohibido se bloquea si la pregunta contiene las palabras que indiques. Los porcentajes de comisión no se bloquean: se escalan a Preguntas pendientes para que dirección responda en persona.
       </p>
       <form onSubmit={(event) => void submit(event)} className="mt-5 space-y-3 rounded-3xl bg-white p-5">
         <div className="grid gap-3 sm:grid-cols-2">

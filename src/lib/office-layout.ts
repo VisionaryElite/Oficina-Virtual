@@ -380,11 +380,11 @@ export const TOUR_ROOMS: RoomId[] = [
 const TOPIC_WORDS: { roomId: RoomId; words: string[] }[] = [
   {
     roomId: "universidad",
-    words: ["licencia", "licencias", "capacit", "curso", "entren", "cranwell", "universidad", "examen", "certific", "imo"],
+    words: ["licencia", "licencias", "capacit", "curso", "entren", "cranwell", "universidad", "examen", "certific", "imo", "academia", "aprender"],
   },
   {
     roomId: "contrataciones",
-    words: ["contrato", "contratos", "codigo", "codigos", "contratacion", "contrataciones", "alta de agente"],
+    words: ["contrato", "contratos", "codigo", "codigos", "contratacion", "contrataciones", "alta de agente", "visa", "visas"],
   },
   {
     roomId: "marketing",
@@ -415,7 +415,7 @@ const TOPIC_WORDS: { roomId: RoomId; words: string[] }[] = [
   },
   {
     roomId: "ventas",
-    words: ["cierre", "cerrar", "solicitud", "objecion", "cotiz", "proceso de venta", "ventas"],
+    words: ["cierre", "cerrar", "solicitud", "objecion", "cotiz", "proceso de venta", "ventas", "vender"],
   },
   {
     roomId: "posventa",
@@ -423,11 +423,11 @@ const TOPIC_WORDS: { roomId: RoomId; words: string[] }[] = [
   },
   {
     roomId: "finanzas",
-    words: ["comision", "comisiones", "cobro", "cobros", "pago", "pagos", "finanzas"],
+    words: ["comision", "comisiones", "cobro", "cobros", "pago", "pagos", "finanzas", "bono", "bonos", "porcentaje", "porcentajes"],
   },
   {
     roomId: "auditoria",
-    words: ["auditor", "auditoria", "expediente", "cumplimiento", "compliance", "revision"],
+    words: ["auditor", "auditoria", "expediente", "cumplimiento", "compliance", "revision", "tarea administrativa", "tareas admin", "administrativ"],
   },
 ];
 
