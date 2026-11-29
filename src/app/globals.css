@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --ink: #e7f2ff;
+  --gold: #3ec6ff;
+  --banner: #071018;
+  --pine: #3ec6ff;
+}
+
+body {
+  min-height: 100vh;
+  background: #05060a;
+  color: var(--ink);
+}
+
+/* The Next.js dev badge ("N Issues") sits on top of the office. The app does not use it. */
+nextjs-portal {
+  display: none !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.room-hotspot {
+  cursor: pointer;
+}
+
+.room-hotspot rect.card {
+  transition: fill 0.15s ease;
+}
+
+.room-hotspot:hover rect.card,
+.room-hotspot:focus-visible rect.card {
+  fill: #1d1d1d;
+}
+
+.room-hotspot:focus-visible {
+  outline: none;
+}
+
+.room-hotspot:focus-visible rect.card {
+  stroke: #c6a15b;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), 220px, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.confetti-bit {
+  position: absolute;
+  top: 28%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confetti-fall 1.15s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-bit {
+    animation: none;
+    opacity: 0;
+  }
+}
