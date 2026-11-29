@@ -117,7 +117,9 @@ Agrega unos 30 agentes de muestra. Al entrar, la sala de vendedores muestra un e
 
 ## La oficina en 3D
 
-La vista principal es un plano isométrico en el navegador (three.js), en negro, con salas de vidrio y luces del azul de Visionario. Los escritorios de la sala crecen con el número de agentes. En el centro de la sala hay una figura de Visionario: saluda y, si alguien camina por una consulta, el visor pulsa. **Mascota** acerca la cámara. **Calidad baja** apaga el brillo extra si el equipo va justo. **Plano** deja el mapa 2D anterior. El cambio de vista está en `src/components/office/OfficeMap.tsx`.
+La vista principal es un plano isométrico en el navegador (three.js), en negro, con salas de vidrio y luces del azul de Visionario. La luz general alcanza para ver escritorios y caras; el azul queda en los bordes y en las pantallas. Los escritorios de la sala crecen con el número de agentes. En el centro de la sala hay una figura de Visionario: saluda y, si alguien camina por una consulta, el visor pulsa. **Mascota** acerca la cámara. **Calidad baja** apaga el brillo extra si el equipo va justo. **Plano** deja el mapa 2D anterior. El cambio de vista está en `src/components/office/OfficeMap.tsx`.
+
+Las personas son modelos CC0 de Quaternius (Animated Men y Animated Women, variantes suaves): cabeza, manos, ropa de oficina y clips de espera, sentado, caminar y aplauso. El mismo archivo se clona por agente y solo cambia el color de piel, pelo y ropa, así la sala aguanta unas 50 personas. Licencia y archivos: `public/models/people/LICENSE.txt`.
 
 ## Si algo falla
 

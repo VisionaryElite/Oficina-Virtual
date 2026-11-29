@@ -1,19 +1,18 @@
 "use client";
 
-import { Html, OrbitControls } from "@react-three/drei";
+import { Billboard, OrbitControls, Text } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import type { Group, InstancedMesh, Mesh } from "three";
 import { BoxGeometry, MeshStandardMaterial, Object3D, Vector3 } from "three";
+import { HumanFigure } from "@/components/office/HumanFigure";
 import {
   anchorFor,
   buildFloor,
   buildZones,
   pointAlong3,
   routeWalk,
-  shirtColor,
-  skinColor,
   type FloorPlan,
   type Seat,
   type V3,
@@ -41,12 +40,14 @@ export function OfficeMap3D(props: OfficeMapProps) {
       <Canvas
         dpr={quality === "alta" ? [1, 1.5] : [1, 1]}
         camera={{ fov: 42, near: 0.1, far: 220, position: [18, 14, 20] }}
-        gl={{ antialias: quality === "alta", powerPreference: "high-performance", toneMappingExposure: 1.05 }}
+        gl={{ antialias: quality === "alta", powerPreference: "high-performance", toneMappingExposure: 1.22 }}
       >
-        <color attach="background" args={["#05060a"]} />
-        <ambientLight intensity={0.38} />
-        <directionalLight position={[8, 14, 6]} intensity={0.72} color="#d7e7ff" />
-        <pointLight position={[0, 4, 0]} intensity={2.2} distance={22} color={LED} />
+        <color attach="background" args={["#070b12"]} />
+        <hemisphereLight args={["#f4f8ff", "#2a3344", 1.45]} />
+        <ambientLight intensity={0.42} />
+        <directionalLight position={[12, 18, 10]} intensity={1.85} color="#fff6ea" />
+        <directionalLight position={[-12, 8, -8]} intensity={0.7} color="#b9dcff" />
+        <pointLight position={[0, 6, 0]} intensity={1.1} distance={36} color={LED} />
         <OfficeScene {...props} floor={floor} zones={zones} preset={preset} quality={quality} />
       </Canvas>
       <Hud hud={props.hud} preset={preset} onPreset={setPreset} quality={quality} onQuality={setQuality} />
@@ -144,11 +145,11 @@ function OfficeScene({
       <CameraRig preset={preset} floor={floor} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[floor.halfW * 2 + 36, floor.halfD * 2 + 36]} />
-        <meshStandardMaterial color="#07090e" metalness={0.92} roughness={0.16} />
+        <meshStandardMaterial color="#121722" metalness={0.45} roughness={0.42} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
         <planeGeometry args={[floor.halfW * 2 - 0.4, floor.halfD * 2 - 0.4]} />
-        <meshStandardMaterial color="#0c1018" metalness={0.8} roughness={0.28} />
+        <meshStandardMaterial color="#1a2130" metalness={0.28} roughness={0.55} />
       </mesh>
 
       <SalesFloor floor={floor} />
@@ -168,17 +169,23 @@ function OfficeScene({
       ))}
       <Lounge zones={zones} />
       <Plants floor={floor} />
-      <People
-        roster={roster}
-        agents={agents}
-        floor={floor}
-        zones={zones}
-        rooms={rooms}
-        clock={clock}
-        onSelfArrived={onSelfArrived}
-        showQuietLabels={preset === "sala"}
-      />
-      {messenger ? <Messenger messenger={messenger} floor={floor} zones={zones} /> : null}
+      <Suspense fallback={null}>
+        <People
+          roster={roster}
+          agents={agents}
+          floor={floor}
+          zones={zones}
+          rooms={rooms}
+          clock={clock}
+          onSelfArrived={onSelfArrived}
+          showQuietLabels={preset === "sala"}
+        />
+      </Suspense>
+      {messenger ? (
+        <Suspense fallback={null}>
+          <Messenger messenger={messenger} floor={floor} zones={zones} />
+        </Suspense>
+      ) : null}
       {quality === "alta" ? (
         <EffectComposer multisampling={0}>
           <Bloom luminanceThreshold={0.9} mipmapBlur intensity={0.42} radius={0.35} />
@@ -207,8 +214,8 @@ function CameraRig({ preset, floor }: { preset: "general" | "sala" | "mascota"; 
     if (performance.now() > until.current) return;
     const spot = mascotSpot(floor);
     const position =
-      preset === "sala" ? [0.4, 3.4, 2.8] : preset === "mascota" ? [spot[0] + 1.35, 1.7, spot[2] + 2.7] : [floor.halfW * 0.42, 8.6, floor.halfD * 0.62 + 5];
-    const target = preset === "sala" ? [0, 0.45, -0.8] : preset === "mascota" ? [spot[0], 1.05, spot[2]] : [0, 0.3, 0];
+      preset === "sala" ? [-2.2, 4.2, 11.2] : preset === "mascota" ? [spot[0] + 1.35, 1.7, spot[2] + 2.7] : [floor.halfW * 0.42, 9.2, floor.halfD * 0.62 + 6];
+    const target = preset === "sala" ? [-0.4, 1.1, 2.4] : preset === "mascota" ? [spot[0], 1.05, spot[2]] : [0, 0.6, 0];
     controls.target.set(target[0], target[1], target[2]);
     camera.position.set(position[0], position[1], position[2]);
     controls.update();
@@ -220,7 +227,7 @@ function CameraRig({ preset, floor }: { preset: "general" | "sala" | "mascota"; 
 function SalesFloor({ floor }: { floor: FloorPlan }) {
   return (
     <group>
-      <Instances seats={floor.seats} y={(seat) => seat.desk.y} args={[1.28, 0.05, 0.68]} color="#1a2230" metalness={0.72} roughness={0.32} />
+      <Instances seats={floor.seats} y={(seat) => seat.desk.y} args={[1.28, 0.05, 0.68]} color="#3c465c" metalness={0.22} roughness={0.48} />
       <Instances seats={floor.seats} y={() => 0.78} args={[1.3, 0.018, 0.02]} color="#041018" emissive={LED} emissiveIntensity={2.1} offset={() => [0, 0, 0.34]} />
       <Instances seats={floor.seats} y={() => 0.78} args={[1.3, 0.018, 0.02]} color="#041018" emissive={LED} emissiveIntensity={2.1} offset={() => [0, 0, -0.34]} />
       <Instances seats={floor.seats} y={() => 0.78} args={[0.02, 0.018, 0.68]} color="#041018" emissive={LED} emissiveIntensity={2.1} offset={() => [0.64, 0, 0]} />
@@ -240,12 +247,12 @@ function SalesFloor({ floor }: { floor: FloorPlan }) {
         emissiveIntensity={1.15}
         at={(seat) => ({ x: seat.monitor.x, y: seat.monitor.y, z: seat.monitor.z + (seat.yaw === 0 ? -0.02 : 0.02) })}
       />
-      <Instances seats={floor.seats} y={() => 0.46} args={[0.4, 0.06, 0.4]} color="#12151c" metalness={0.75} roughness={0.28} at={(seat) => ({ x: seat.chair.x, y: 0.46, z: seat.chair.z })} />
+      <Instances seats={floor.seats} y={() => 0.46} args={[0.4, 0.06, 0.4]} color="#3a4358" metalness={0.2} roughness={0.5} at={(seat) => ({ x: seat.chair.x, y: 0.46, z: seat.chair.z })} />
       <Instances
         seats={floor.seats}
         y={() => 0.78}
         args={[0.4, 0.46, 0.05]}
-        color="#0e1118"
+        color="#2a3144"
         metalness={0.7}
         roughness={0.3}
         at={(seat) => ({
@@ -336,11 +343,11 @@ function Zone({ zone, label, onClick }: { zone: ZoneBox; label: string; onClick:
         <meshStandardMaterial color="#070b12" metalness={0.7} roughness={0.35} transparent opacity={0.35} />
       </mesh>
       <GlassBox width={zone.w} depth={zone.d} />
-      <Html position={[0, 2.15, 0]} center distanceFactor={14} zIndexRange={[8, 0]}>
-        <div className="pointer-events-none rounded-md border border-[#3ec6ff]/80 bg-black/50 px-2 py-1 text-center text-[11px] font-semibold tracking-wide text-[#d8f4ff] shadow-[0_0_12px_rgba(62,198,255,0.55)]">
+      <Billboard position={[0, 2.35, 0]}>
+        <Text fontSize={0.28} color="#e7f6ff" anchorX="center" anchorY="middle" outlineWidth={0.012} outlineColor="#061018">
           {label}
-        </div>
-      </Html>
+        </Text>
+      </Billboard>
     </group>
   );
 }
@@ -359,7 +366,7 @@ function GlassBox({ width, depth }: { width: number; depth: number }) {
       {walls.map((wall) => (
         <mesh key={wall.join("-")} position={[wall[0], wall[1], wall[2]]}>
           <boxGeometry args={[wall[3], wall[4], wall[5]]} />
-          <meshStandardMaterial color="#9fdfff" transparent opacity={0.16} roughness={0.08} metalness={0.05} depthWrite={false} />
+          <meshStandardMaterial color="#d7eeff" transparent opacity={0.22} roughness={0.12} metalness={0.02} depthWrite={false} />
         </mesh>
       ))}
       {(
@@ -527,11 +534,11 @@ function VisionarioRobot({ position, reacting }: { position: [number, number, nu
         <boxGeometry args={[0.1, 0.018, 0.02]} />
         <meshStandardMaterial color="#041018" emissive={LED} emissiveIntensity={2.2} />
       </mesh>
-      <Html position={[0, 1.9, 0]} center distanceFactor={6} zIndexRange={[12, 0]}>
-        <div className="pointer-events-none whitespace-nowrap rounded-md border border-[#3ec6ff]/70 bg-black/55 px-2 py-0.5 text-[11px] font-medium tracking-wide text-[#d8f4ff]">
+      <Billboard position={[0, 1.95, 0]}>
+        <Text fontSize={0.12} color="#e7f6ff" anchorX="center" anchorY="middle" outlineWidth={0.008} outlineColor="#061018">
           Visionario
-        </div>
-      </Html>
+        </Text>
+      </Billboard>
     </group>
   );
 }
@@ -675,14 +682,14 @@ function Avatar({
         <ringGeometry args={[0.28, 0.36, 24]} />
         <meshStandardMaterial color="#062033" emissive={LED} emissiveIntensity={live?.isSelf ? 3 : 1.4} />
       </mesh>
-      <LowPoly poseRef={ref} shirt={shirtColor(person.id)} skin={skinColor(person.id)} dim={false} />
+      <HumanFigure poseRef={ref} personId={person.id} />
       {live?.celebrating ? <CheerBits /> : null}
       {showLabel ? (
-        <Html position={[0, 1.55, 0]} center distanceFactor={7} zIndexRange={[12, 0]}>
-          <div className="pointer-events-none whitespace-nowrap rounded-md border border-[#3ec6ff]/70 bg-black/45 px-2 py-0.5 text-[10px] text-white shadow-[0_0_10px_rgba(62,198,255,0.45)] backdrop-blur-sm">
-            {person.name.split(" ")[0]} · {role} · {status}
-          </div>
-        </Html>
+        <Billboard position={[0, 1.95, 0]}>
+          <Text fontSize={0.09} color="#f4fbff" anchorX="center" anchorY="middle" outlineWidth={0.006} outlineColor="#061018" maxWidth={2.2}>
+            {`${person.name.split(" ")[0]} · ${role} · ${status}`}
+          </Text>
+        </Billboard>
       ) : null}
     </group>
   );
@@ -698,71 +705,6 @@ function place(roomId: string, id: string, seat: Seat, floor: FloorPlan, zones: 
   const slot = Math.max(0, group.indexOf(id));
   const span = (group.length - 1) * 0.7;
   return { x: base.x + slot * 0.7 - span / 2, y: 0, z: base.z };
-}
-
-function LowPoly({ poseRef, shirt, skin, dim }: { poseRef: RefObject<Group | null>; shirt: string; skin: string; dim: boolean }) {
-  const leftLeg = useRef<Mesh>(null);
-  const rightLeg = useRef<Mesh>(null);
-  const leftArm = useRef<Mesh>(null);
-  const rightArm = useRef<Mesh>(null);
-  const body = useRef<Group>(null);
-  useFrame(() => {
-    const pose = (poseRef.current?.userData.pose as Pose) || "sit";
-    const time = (poseRef.current?.userData.time as number) || 0;
-    const sitting = pose === "sit";
-    const swing = pose === "walk" ? Math.sin(time * 8) * 0.7 : 0;
-    if (body.current) body.current.position.y = sitting ? 0.02 : 0;
-    if (leftLeg.current) leftLeg.current.rotation.x = sitting ? -1.35 : swing;
-    if (rightLeg.current) rightLeg.current.rotation.x = sitting ? -1.35 : -swing;
-    const cheer = pose === "cheer" ? -2.4 : 0.15;
-    if (leftArm.current) leftArm.current.rotation.z = pose === "cheer" ? cheer : 0.15 + swing * 0.3;
-    if (rightArm.current) rightArm.current.rotation.z = pose === "cheer" ? -cheer : -0.15 - swing * 0.3;
-  });
-  const opacity = dim ? 0.45 : 1;
-  return (
-    <group ref={body}>
-      <group ref={leftLeg} position={[-0.1, 0.48, 0]}>
-        <mesh position={[0, -0.22, 0]}>
-          <boxGeometry args={[0.14, 0.42, 0.14]} />
-          <meshStandardMaterial color="#141820" metalness={0.6} roughness={0.35} transparent={dim} opacity={opacity} />
-        </mesh>
-      </group>
-      <group ref={rightLeg} position={[0.1, 0.48, 0]}>
-        <mesh position={[0, -0.22, 0]}>
-          <boxGeometry args={[0.14, 0.42, 0.14]} />
-          <meshStandardMaterial color="#141820" metalness={0.6} roughness={0.35} transparent={dim} opacity={opacity} />
-        </mesh>
-      </group>
-      <mesh position={[0, 0.72, 0]}>
-        <boxGeometry args={[0.38, 0.4, 0.22]} />
-        <meshStandardMaterial color="#10141c" metalness={0.55} roughness={0.4} transparent={dim} opacity={opacity} />
-      </mesh>
-      <mesh position={[0, 0.9, 0.12]}>
-        <boxGeometry args={[0.28, 0.035, 0.02]} />
-        <meshStandardMaterial color="#062033" emissive={LED} emissiveIntensity={2} />
-      </mesh>
-      <group ref={leftArm} position={[-0.24, 0.84, 0]}>
-        <mesh position={[0, -0.16, 0]}>
-          <boxGeometry args={[0.1, 0.32, 0.1]} />
-          <meshStandardMaterial color="#12161e" metalness={0.6} roughness={0.35} transparent={dim} opacity={opacity} />
-        </mesh>
-      </group>
-      <group ref={rightArm} position={[0.24, 0.84, 0]}>
-        <mesh position={[0, -0.16, 0]}>
-          <boxGeometry args={[0.1, 0.32, 0.1]} />
-          <meshStandardMaterial color="#12161e" metalness={0.6} roughness={0.35} transparent={dim} opacity={opacity} />
-        </mesh>
-      </group>
-      <mesh position={[0, 1.08, 0]}>
-        <sphereGeometry args={[0.16, 10, 10]} />
-        <meshStandardMaterial color={skin} roughness={0.55} transparent={dim} opacity={opacity} />
-      </mesh>
-      <mesh position={[0, 1.16, -0.01]}>
-        <sphereGeometry args={[0.12, 8, 8]} />
-        <meshStandardMaterial color="#0a0c10" metalness={0.4} roughness={0.45} transparent={dim} opacity={opacity} />
-      </mesh>
-    </group>
-  );
 }
 
 function CheerBits() {
@@ -826,10 +768,12 @@ function Messenger({
   });
   return (
     <group ref={ref}>
-      <LowPoly poseRef={ref} shirt="#2f6fed" skin="#f0c7a0" dim={false} />
-      <Html position={[0, 1.85, 0]} center distanceFactor={9} zIndexRange={[12, 0]}>
-        <div className="pointer-events-none rounded-full bg-[#2f6fed] px-2 py-0.5 text-[10px] text-white">Mensajero · en camino</div>
-      </Html>
+      <HumanFigure poseRef={ref} personId="mensajero" />
+      <Billboard position={[0, 1.95, 0]}>
+        <Text fontSize={0.14} color="#f4fbff" anchorX="center" anchorY="middle" outlineWidth={0.008} outlineColor="#123a66">
+          Mensajero · en camino
+        </Text>
+      </Billboard>
     </group>
   );
 }

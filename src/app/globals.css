@@ -16,6 +16,11 @@ body {
   color: var(--ink);
 }
 
+/* The Next.js dev badge ("N Issues") sits on top of the office. The app does not use it. */
+nextjs-portal {
+  display: none !important;
+}
+
 button,
 input,
 select,

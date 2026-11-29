@@ -1,0 +1,10 @@
+Quaternius — Animated Men Pack and Animated Women Pack (smooth variants)
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.com/packs/animatedmen.html
+https://quaternius.com/packs/animatedwomen.html
+
+Included files: suit, shirt, long sleeves, casual, and three women's outfits
+(casual, alternative, dress). Each file already contains Idle, Walk, Sitting
+and Clapping. The office does not edit the meshes. At runtime it only tints
+skin, hair and clothes so the same model can dress many agents.
