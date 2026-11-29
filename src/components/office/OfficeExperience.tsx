@@ -278,20 +278,23 @@ export function OfficeExperience({
     : { title: "Oficina abierta", message: "Elige una sala o habla con Visionario.", kind: "info" });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#05060a] text-[#e7f2ff]">
       <header className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-5 py-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">Visionary Elite</p>
-          <p className="text-sm font-medium">Oficina virtual</p>
+        <div className="flex items-center gap-3">
+              <img src="/visionario.png" alt="" className="h-12 w-9 object-contain drop-shadow-[0_0_8px_rgba(62,198,255,0.65)]" />
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#3ec6ff]">Visionary Elite</p>
+            <p className="text-sm font-medium">Oficina virtual</p>
+          </div>
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="hidden text-neutral-600 sm:inline">{name}</span>
+          <span className="hidden text-[#9fb4c9] sm:inline">{name}</span>
           {role === "admin" ? (
-            <a href="/admin" className="rounded-full border border-black/15 px-3 py-1.5 font-medium">
+            <a href="/admin" className="rounded-full border border-[#3ec6ff]/40 px-3 py-1.5 font-medium">
               Tablero
             </a>
           ) : null}
-          <button type="button" onClick={() => void logout()} className="rounded-full px-3 py-1.5 text-neutral-600">
+          <button type="button" onClick={() => void logout()} className="rounded-full px-3 py-1.5 text-[#9fb4c9]">
             Salir
           </button>
         </div>
@@ -299,39 +302,39 @@ export function OfficeExperience({
 
       <main className={`mx-auto max-w-[1180px] px-5 pb-10 ${chatOpen ? "lg:pr-[400px]" : ""}`}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={toggleTour} className="rounded-full bg-black px-4 py-2 text-sm font-medium text-white">
+          <button type="button" onClick={toggleTour} className="rounded-full border border-[#3ec6ff]/50 bg-[#071018] px-4 py-2 text-sm font-medium text-white">
             {tour ? "Detener recorrido" : "Ver recorrido"}
           </button>
           <div className="relative">
             <button
               type="button"
               onClick={() => setActionsOpen((open) => !open)}
-              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
+              className="rounded-full border border-[#3ec6ff]/35 bg-black/40 px-4 py-2 text-sm font-medium"
             >
               Registrar actividad
             </button>
             {actionsOpen ? (
-              <div className="absolute left-0 z-30 mt-2 w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-card">
+              <div className="absolute left-0 z-30 mt-2 w-72 rounded-2xl border border-[#3ec6ff]/30 bg-[#070b12]/95 p-2 text-white shadow-[0_0_24px_rgba(62,198,255,0.15)] backdrop-blur">
                 <button
                   type="button"
                   onClick={() => {
                     setActionsOpen(false);
                     setSaleOpen(true);
                   }}
-                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-neutral-50"
+                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-white/5"
                 >
                   <span className="font-medium">Registrar una venta</span>
-                  <span className="block text-xs text-neutral-500">Celebración en la sala</span>
+                  <span className="block text-xs text-[#8eb0c8]">Celebración en la sala</span>
                 </button>
                 {QUICK_ACTIONS.map((action) => (
                   <button
                     key={action.id}
                     type="button"
                     onClick={() => void runAction(action.id)}
-                    className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-neutral-50"
+                    className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-white/5"
                   >
                     <span className="font-medium">{action.label}</span>
-                    <span className="block text-xs text-neutral-500">{action.hint}</span>
+                    <span className="block text-xs text-[#8eb0c8]">{action.hint}</span>
                   </button>
                 ))}
               </div>
@@ -340,7 +343,7 @@ export function OfficeExperience({
           <button
             type="button"
             onClick={() => setChatOpen((open) => !open)}
-            className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
+            className="rounded-full border border-[#3ec6ff]/35 bg-black/40 px-4 py-2 text-sm font-medium"
           >
             Visionario
           </button>
@@ -375,8 +378,8 @@ export function OfficeExperience({
           {burst > 0 ? <Confetti burst={burst} /> : null}
         </div>
 
-        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#e7f6ee] px-5 py-4 text-[#146c43]" aria-live="polite">
-          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#146c43] text-xs">
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#3ec6ff]/30 bg-[#071018]/85 px-5 py-4 text-[#d7f4ff] backdrop-blur" aria-live="polite">
+          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#3ec6ff] text-xs text-[#3ec6ff]">
             {banner.kind === "venta" ? "★" : "✓"}
           </span>
           <div>
@@ -390,7 +393,7 @@ export function OfficeExperience({
                 cancelReturn();
                 void goTo("sala", "escritorio");
               }}
-              className="ml-auto shrink-0 rounded-full bg-[#146c43] px-3 py-1.5 text-sm font-medium text-white"
+              className="ml-auto shrink-0 rounded-full border border-[#3ec6ff] bg-[#3ec6ff] px-3 py-1.5 text-sm font-medium text-black"
             >
               Volver a mi escritorio
             </button>
@@ -400,32 +403,43 @@ export function OfficeExperience({
       </main>
 
       {chatOpen ? (
-        <aside className="fixed inset-x-3 bottom-3 top-20 z-30 flex flex-col rounded-3xl border border-black/10 bg-white shadow-card lg:inset-y-4 lg:left-auto lg:right-4 lg:w-[380px]">
-          <div className="flex items-start justify-between border-b border-black/5 px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold">Visionario</p>
-              <p className="text-xs text-neutral-500">Pregunta lo que necesites. Si no está en la base, se escala.</p>
+        <aside className="fixed inset-x-3 bottom-3 top-20 z-30 flex flex-col rounded-3xl border border-[#3ec6ff]/35 bg-[#070b12]/92 text-white shadow-[0_0_32px_rgba(62,198,255,0.16)] backdrop-blur-md lg:inset-y-4 lg:left-auto lg:right-4 lg:w-[380px]">
+          <div className="flex items-start justify-between gap-3 border-b border-[#3ec6ff]/20 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <img src="/visionario.png" alt="Visionario" className="h-16 w-12 object-contain drop-shadow-[0_0_10px_rgba(62,198,255,0.75)]" />
+              <div>
+                <p className="text-sm font-semibold">Visionario</p>
+                <p className="text-xs text-[#8eb0c8]">Pregunta lo que necesites. Si no está en la base, se escala.</p>
+              </div>
             </div>
-            <button type="button" onClick={() => setChatOpen(false)} className="text-sm text-neutral-500">
+            <button type="button" onClick={() => setChatOpen(false)} className="text-sm text-[#8eb0c8]">
               Cerrar
             </button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {questions.length === 0 ? (
-              <p className="text-sm leading-6 text-neutral-600">
+              <p className="text-sm leading-6 text-[#b7c9d8]">
                 Puedes preguntar por licencias, academia, contratos, visa, bonos o tareas. Si preguntas un porcentaje de comisión, lo ve dirección y te responde en persona.
               </p>
             ) : null}
             {questions.map((question) => (
               <article key={question.id} className="space-y-2">
-                <p className="ml-8 rounded-2xl bg-[#111] px-3 py-2 text-sm text-white">{question.text}</p>
-                {question.card ? <AnswerCardView card={question.card} status={question.status} /> : (
-                  <div className="mr-6 rounded-2xl border border-black/10 px-3 py-2 text-sm leading-6">
+                <p className="ml-8 rounded-2xl border border-white/10 bg-white/10 px-3 py-2 text-sm text-white">{question.text}</p>
+                {question.card ? (
+                  <div className="flex items-start gap-2">
+                    <img src="/visionario.png" alt="" className="mt-1 h-10 w-7 shrink-0 object-contain" />
+                    <AnswerCardView card={question.card} status={question.status} />
+                  </div>
+                ) : (
+                  <div className="mr-6 flex items-start gap-2 rounded-2xl border border-[#3ec6ff]/20 px-3 py-2 text-sm leading-6">
+                    <img src="/visionario.png" alt="" className="mt-0.5 h-10 w-7 shrink-0 object-contain" />
+                    <div>
                     <p className="whitespace-pre-wrap">{question.answer}</p>
-                    <p className="mt-2 text-[11px] uppercase tracking-wide text-neutral-500">
+                    <p className="mt-2 text-[11px] uppercase tracking-wide text-[#8eb0c8]">
                       {statusLabel(question.status)}
                       {question.topic ? ` · ${question.topic}` : ""}
                     </p>
+                    </div>
                   </div>
                 )}
                 {question.adminReply ? (
@@ -437,7 +451,7 @@ export function OfficeExperience({
               </article>
             ))}
             {sending ? (
-              <p className="mr-6 rounded-2xl border border-dashed border-black/15 px-3 py-2 text-sm text-neutral-500">
+              <p className="mr-6 rounded-2xl border border-dashed border-[#3ec6ff]/40 px-3 py-2 text-sm text-[#8eb0c8]">
                 Visionario está escribiendo…
               </p>
             ) : null}
@@ -453,12 +467,12 @@ export function OfficeExperience({
               onChange={(event) => setDraft(event.target.value)}
               rows={2}
               placeholder="Escribe tu pregunta…"
-              className="w-full resize-none rounded-2xl border border-black/10 px-3 py-2 text-sm outline-none focus:border-black"
+              className="w-full resize-none rounded-2xl border border-[#3ec6ff]/30 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#3ec6ff]"
             />
             <button
               type="submit"
               disabled={sending || draft.trim().length < 2}
-              className="mt-2 rounded-full bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+              className="mt-2 rounded-full bg-[#3ec6ff] px-4 py-2 text-sm font-medium text-black disabled:opacity-40"
             >
               Enviar
             </button>
@@ -473,7 +487,7 @@ export function OfficeExperience({
 
 function AnswerCardView({ card, status }: { card: AnswerCard; status: string }) {
   return (
-    <div className="mr-6 rounded-2xl border border-black/10 bg-white px-3 py-3 text-sm leading-6">
+    <div className="mr-6 rounded-2xl border border-[#3ec6ff]/30 bg-[#0c1522]/80 px-3 py-3 text-sm leading-6">
       <p>{card.resumen}</p>
       {card.pasos.length ? (
         <ol className="mt-2 list-decimal space-y-1 pl-5">

@@ -117,7 +117,7 @@ Agrega unos 30 agentes de muestra. Al entrar, la sala de vendedores muestra un e
 
 ## La oficina en 3D
 
-La vista principal es un plano isométrico en el navegador (three.js). Los escritorios de la sala crecen con el número de agentes. **Plano** deja el mapa 2D anterior. El cambio de vista está en `src/components/office/OfficeMap.tsx`.
+La vista principal es un plano isométrico en el navegador (three.js), en negro, con salas de vidrio y luces del azul de Visionario. Los escritorios de la sala crecen con el número de agentes. En el centro de la sala hay una figura de Visionario: saluda y, si alguien camina por una consulta, el visor pulsa. **Mascota** acerca la cámara. **Calidad baja** apaga el brillo extra si el equipo va justo. **Plano** deja el mapa 2D anterior. El cambio de vista está en `src/components/office/OfficeMap.tsx`.
 
 ## Si algo falla
 

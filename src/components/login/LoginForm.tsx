@@ -42,7 +42,7 @@ export function LoginForm({ hints }: { hints: boolean }) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-xl border border-black/10 px-3 py-2.5 outline-none focus:border-black"
+          className="w-full rounded-xl border border-[#3ec6ff]/30 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-[#3ec6ff]"
         />
       </label>
       <label className="block text-sm">
@@ -53,14 +53,14 @@ export function LoginForm({ hints }: { hints: boolean }) {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-xl border border-black/10 px-3 py-2.5 outline-none focus:border-black"
+          className="w-full rounded-xl border border-[#3ec6ff]/30 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-[#3ec6ff]"
         />
       </label>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="w-full rounded-full bg-[#3ec6ff] px-4 py-2.5 text-sm font-medium text-black disabled:opacity-50"
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>

@@ -15,7 +15,7 @@ export default async function LoginPage() {
     <main className="grid min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <section className="flex flex-col justify-between bg-[#111] px-8 py-10 text-white lg:px-12">
         <div>
-          <p className="text-xs uppercase tracking-[0.28em] text-[#c6a15b]">Family First Life · IMO</p>
+          <p className="text-xs uppercase tracking-[0.28em] text-[#3ec6ff]">Family First Life · IMO</p>
           <h1 className="mt-6 max-w-sm text-4xl font-semibold tracking-tight">Oficina virtual</h1>
           <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-300">
             Visionary Elite. Entra, aparece tu avatar y el equipo puede ver en qué sala estás.
@@ -23,7 +23,7 @@ export default async function LoginPage() {
         </div>
         <p className="mt-10 text-xs text-neutral-500">Herramienta interna. No es un portal del carrier.</p>
       </section>
-      <section className="flex items-center px-6 py-12 lg:px-16">
+      <section className="flex items-center bg-[#05060a] px-6 py-12 text-[#e7f2ff] lg:px-16">
         <div className="mx-auto w-full max-w-md">
           <h2 className="text-2xl font-semibold">Iniciar sesión</h2>
           <p className="mt-2 text-sm text-neutral-600">Usa el correo que te dio dirección.</p>

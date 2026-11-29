@@ -38,14 +38,14 @@ export function OfficeMap(props: OfficeMapProps) {
         <button
           type="button"
           onClick={() => choose("3d")}
-          className={`rounded-full px-3 py-1.5 text-sm ${mode === "3d" ? "bg-black text-white" : "border border-black/15"}`}
+          className={`rounded-full border px-3 py-1.5 text-sm ${mode === "3d" ? "border-[#3ec6ff] bg-[#3ec6ff] text-black" : "border-[#3ec6ff]/40 text-white"}`}
         >
           Oficina 3D
         </button>
         <button
           type="button"
           onClick={() => choose("2d")}
-          className={`rounded-full px-3 py-1.5 text-sm ${mode === "2d" ? "bg-black text-white" : "border border-black/15"}`}
+          className={`rounded-full border px-3 py-1.5 text-sm ${mode === "2d" ? "border-[#3ec6ff] bg-[#3ec6ff] text-black" : "border-[#3ec6ff]/40 text-white"}`}
         >
           Plano
         </button>

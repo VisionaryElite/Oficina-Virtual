@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --ink: #141414;
-  --gold: #c6a15b;
-  --banner: #e7f6ee;
-  --pine: #146c43;
+  color-scheme: dark;
+  --ink: #e7f2ff;
+  --gold: #3ec6ff;
+  --banner: #071018;
+  --pine: #3ec6ff;
 }
 
 body {
   min-height: 100vh;
-  background: #fff;
+  background: #05060a;
   color: var(--ink);
 }
 

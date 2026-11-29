@@ -39,11 +39,11 @@ export function AdminShell({ name, children }: { name: string; children: React.R
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f6f4]">
-      <header className="border-b border-black/5 bg-white">
+    <div className="min-h-screen bg-[#05060a] text-[#e7f2ff]">
+      <header className="border-b border-[#3ec6ff]/20 bg-[#070b12]/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">Visionary Elite</p>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#3ec6ff]">Visionary Elite</p>
             <p className="font-medium">Tablero de la oficina</p>
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -64,7 +64,7 @@ export function AdminShell({ name, children }: { name: string; children: React.R
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${active ? "bg-black text-white" : "text-neutral-700 hover:bg-black/5"}`}
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${active ? "bg-[#3ec6ff] text-black" : "text-[#c5d7e6] hover:bg-white/5"}`}
               >
                 {link.label}
                 {link.href === "/admin/preguntas" && pending > 0 ? ` (${pending})` : ""}
