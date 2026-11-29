@@ -24,9 +24,26 @@ export type OfficeBanner = {
   createdAt: string;
 };
 
+export type RosterPerson = {
+  id: string;
+  name: string;
+  role: string;
+  departmentId: string | null;
+};
+
+export type OfficeHud = {
+  enLinea: number;
+  trabajando: number;
+  enSala: number;
+  ventasHoy: number;
+  pendientes: number;
+};
+
 export type OfficeState = {
   serverNow: string;
   rooms: OfficeRoom[];
+  roster: RosterPerson[];
+  hud: OfficeHud;
   agents: OfficeAgent[];
   banner: OfficeBanner | null;
 };
@@ -41,6 +58,8 @@ export type Messenger = {
 
 export type OfficeMapProps = {
   rooms: OfficeRoom[];
+  roster: RosterPerson[];
+  hud: OfficeHud;
   agents: OfficeAgent[];
   serverNow: string;
   messenger: Messenger | null;

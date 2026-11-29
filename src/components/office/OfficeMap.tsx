@@ -1,12 +1,56 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { OfficeMap2D } from "@/components/office/OfficeMap2D";
 import type { OfficeMapProps } from "@/components/office/types";
 
+const OfficeMap3D = dynamic(() => import("@/components/office/OfficeMap3D").then((mod) => mod.OfficeMap3D), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-[72vh] min-h-[560px] place-items-center rounded-[28px] bg-[#1c1e22] text-sm text-neutral-300">
+      Cargando la oficina en 3D…
+    </div>
+  ),
+});
+
 /**
  * Frontera del mapa.
- * El MVP dibuja el plano 2D. Una vista 3D puede reemplazar OfficeMap2D
- * sin tocar la presencia, el chat, las ventas ni el tablero:
- * las props ya dicen quién está en cada sala y hacia dónde camina.
+ * La vista principal es 3D. El plano 2D sigue disponible como respaldo
+ * sin cambiar la presencia, el chat ni el tablero.
  */
 export function OfficeMap(props: OfficeMapProps) {
-  return <OfficeMap2D {...props} />;
+  const [mode, setMode] = useState<"3d" | "2d">("3d");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("ve-vista");
+    if (saved === "2d" || saved === "3d") setMode(saved);
+  }, []);
+
+  function choose(next: "3d" | "2d") {
+    setMode(next);
+    window.localStorage.setItem("ve-vista", next);
+  }
+
+  return (
+    <div className="relative">
+      <div className="mb-3 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => choose("3d")}
+          className={`rounded-full px-3 py-1.5 text-sm ${mode === "3d" ? "bg-black text-white" : "border border-black/15"}`}
+        >
+          Oficina 3D
+        </button>
+        <button
+          type="button"
+          onClick={() => choose("2d")}
+          className={`rounded-full px-3 py-1.5 text-sm ${mode === "2d" ? "bg-black text-white" : "border border-black/15"}`}
+        >
+          Plano
+        </button>
+      </div>
+      {mode === "3d" ? <OfficeMap3D {...props} /> : <OfficeMap2D {...props} />}
+    </div>
+  );
 }

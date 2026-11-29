@@ -265,7 +265,9 @@ export async function getOfficeState(selfId: string) {
   await announceDueArrivals();
   const now = new Date();
   const since = new Date(now.getTime() - ONLINE_MS);
-  const [departments, presences, banner, sales] = await Promise.all([
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  const [departments, presences, banner, sales, roster, ventasHoy, pendientes] = await Promise.all([
     prisma.department.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.presence.findMany({
       where: { lastSeen: { gte: since } },
@@ -277,8 +279,16 @@ export async function getOfficeState(selfId: string) {
       where: { createdAt: { gte: new Date(now.getTime() - CELEBRATE_MS) } },
       select: { userId: true },
     }),
+    prisma.user.findMany({
+      where: { active: true },
+      select: { id: true, name: true, role: true, departmentId: true },
+      orderBy: { id: "asc" },
+    }),
+    prisma.sale.count({ where: { createdAt: { gte: dayStart } } }),
+    prisma.question.count({ where: { status: "escalated" } }),
   ]);
   const celebrating = new Set(sales.map((sale) => sale.userId));
+  const online = presences.filter((presence) => presence.user.active);
 
   return {
     serverNow: now.toISOString(),
@@ -288,6 +298,14 @@ export async function getOfficeState(selfId: string) {
       subtitle: department.subtitle,
       staffName: department.staffName,
     })),
+    roster,
+    hud: {
+      enLinea: online.length,
+      trabajando: online.filter((presence) => presence.targetRoomId !== "sala" || presence.roomId !== presence.targetRoomId).length,
+      enSala: online.filter((presence) => presence.roomId === "sala" && presence.targetRoomId === "sala").length,
+      ventasHoy,
+      pendientes,
+    },
     agents: presences
       .filter((presence) => presence.user.active)
       .map((presence) => ({

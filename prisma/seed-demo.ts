@@ -9,15 +9,52 @@ import type { RoomId } from "../src/lib/office-layout";
 
 const prisma = new PrismaClient();
 
-const EXTRA: { name: string; email: string; departmentId: RoomId; staffRooms: RoomId[] }[] = [
-  { name: "Ana Reyes", email: "ana.reyes@visionaryelite.com", departmentId: "ventas", staffRooms: ["ventas", "sala"] },
-  { name: "Carlos Mendoza", email: "carlos.mendoza@visionaryelite.com", departmentId: "contrataciones", staffRooms: ["contrataciones"] },
-  { name: "Lucía Fernández", email: "lucia.fernandez@visionaryelite.com", departmentId: "universidad", staffRooms: ["universidad"] },
-  { name: "Miguel Torres", email: "miguel.torres@visionaryelite.com", departmentId: "finanzas", staffRooms: ["finanzas"] },
-  { name: "Sofía Navarro", email: "sofia.navarro@visionaryelite.com", departmentId: "marketing", staffRooms: ["marketing"] },
-  { name: "Diego Ramírez", email: "diego.ramirez@visionaryelite.com", departmentId: "ve-tech", staffRooms: ["ve-tech"] },
-  { name: "Elena Vargas", email: "elena.vargas@visionaryelite.com", departmentId: "posventa", staffRooms: ["posventa"] },
+const FIRST = [
+  "Ana", "Carlos", "Lucía", "Miguel", "Sofía", "Diego", "Elena",
+  "Javier", "María", "Andrés", "Paula", "Hugo", "Valeria", "Mateo",
+  "Camila", "Luis", "Renata", "Pedro", "Isabel", "Marco", "Nora",
+  "Tomás", "Daniela", "Iván", "Regina", "Óscar", "Jimena", "Raúl",
+  "Fernanda", "Emilio",
 ];
+const LAST = [
+  "Reyes", "Mendoza", "Fernández", "Torres", "Navarro", "Ramírez", "Vargas",
+  "Ortega", "Salazar", "Ibáñez", "Cruz", "Delgado", "Paredes", "Rojas",
+  "Herrera", "Vega", "Castro", "Guerrero", "Romero", "Silva", "Núñez",
+  "Aguilar", "Flores", "Mora", "Santos", "León", "Campos", "Ríos",
+  "Peña", "Soto",
+];
+const HOMES_FIRST: RoomId[] = ["ventas", "contrataciones", "universidad", "finanzas", "marketing", "ve-tech", "posventa"];
+
+function mail(name: string) {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]+/g, ".");
+  return `${slug}@visionaryelite.com`;
+}
+
+const EXTRA: { name: string; email: string; departmentId: RoomId; staffRooms: RoomId[]; history: boolean }[] = FIRST.map(
+  (first, index) => {
+    const name = `${first} ${LAST[index]}`;
+    const staff =
+      index === 0 ? (["ventas", "sala"] as RoomId[])
+      : index === 1 ? (["contrataciones"] as RoomId[])
+      : index === 2 ? (["universidad"] as RoomId[])
+      : index === 3 ? (["finanzas"] as RoomId[])
+      : index === 4 ? (["marketing"] as RoomId[])
+      : index === 5 ? (["ve-tech"] as RoomId[])
+      : index === 6 ? (["posventa"] as RoomId[])
+      : [];
+    return {
+      name,
+      email: mail(name),
+      departmentId: index < 7 ? HOMES_FIRST[index] : "ventas",
+      staffRooms: staff,
+      history: index < 7,
+    };
+  },
+);
 
 function at(daysAgo: number, hour: number, minute = 0) {
   const date = new Date();
@@ -52,6 +89,7 @@ async function main() {
       });
     }
 
+    if (!person.history) continue;
     const already = await prisma.onlineSession.count({ where: { userId: user.id } });
     if (already > 0) continue;
 
@@ -115,8 +153,8 @@ async function main() {
     data: { staffName: "Mesa de carriers" },
   });
 
-  console.log("Equipo de ejemplo agregado. Contraseña de esas cuentas: Agente1234!");
-  console.log("La cuenta de prueba original no se modificó.");
+  console.log(`Equipo de ejemplo: ${EXTRA.length} agentes. Contraseña: Agente1234!`);
+  console.log("La cuenta de administración y el agente de prueba no se modificaron.");
 }
 
 main()

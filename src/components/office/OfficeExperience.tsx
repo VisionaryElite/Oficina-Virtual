@@ -267,7 +267,7 @@ export function OfficeExperience({
               Registrar actividad
             </button>
             {actionsOpen ? (
-              <div className="absolute left-0 z-20 mt-2 w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-card">
+              <div className="absolute left-0 z-30 mt-2 w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-card">
                 <button
                   type="button"
                   onClick={() => {
@@ -302,7 +302,7 @@ export function OfficeExperience({
           </button>
         </div>
 
-        {state && state.agents.length < 2 ? (
+        {state && state.agents.length < 2 && (state.roster?.length ?? 0) < 4 ? (
           <p className="mb-3 max-w-xl text-sm text-neutral-500">
             Para ver dos avatares, deja esta sesión abierta y entra con la otra cuenta en una ventana de incógnito.
           </p>
@@ -312,6 +312,8 @@ export function OfficeExperience({
           {state ? (
             <OfficeMap
               rooms={state.rooms}
+              roster={state.roster ?? []}
+              hud={state.hud ?? { enLinea: state.agents.length, trabajando: 0, enSala: 0, ventasHoy: 0, pendientes: 0 }}
               agents={state.agents}
               serverNow={state.serverNow}
               messenger={messenger}

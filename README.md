@@ -27,9 +27,9 @@ Para apagarla, cierra la ventana negra o pulsa Ctrl+C. La próxima vez vuelve a 
 
 ## Qué probar, en este orden
 
-1. Entra como administrador. Tu avatar está en la **Sala de vendedores**.
+1. Entra como administrador. La oficina abre en 3D: arrastra para girar y usa la rueda para acercarte. Tu avatar está en la **Sala de vendedores**. El botón **Plano** vuelve al mapa 2D.
 2. Pulsa **Ver recorrido**. El mensajero camina entre las salas y el aviso verde dice cuándo llega.
-3. Pulsa una sala, o **Registrar actividad**, y mira caminar a tu avatar.
+3. Pulsa una sala del plano, o en 3D el piso de un departamento, o **Registrar actividad**, y mira caminar a tu avatar.
 4. Pulsa **Registrar una venta**. Hay una celebración en la sala. No pidas primas ni comisiones: el registro no las usa.
 5. Abre **Visionario** y pregunta, por ejemplo: «¿Cómo funciona la licencia?». Responde con la guía y el avatar va a Universidad Visionary.
 6. Pregunta algo que no está en las guías, por ejemplo: «¿El recordatorio de citas ya está activo?». Visionario dice que la escaló.
@@ -100,11 +100,11 @@ Si más adelante quieres ver la oficina llena de avatares de muestra, y **todav�
 npm run db:seed:demo
 ```
 
-Agrega siete personas ficticias y un poco de actividad. Su contraseña es `Agente1234!`. No borra tu cuenta ni la del agente de prueba.
+Agrega unos 30 agentes de muestra. Al entrar, la sala de vendedores muestra un escritorio por persona (los que no han iniciado sesión se ven sentados, atenuados). Su contraseña es `Agente1234!`. No borra tu cuenta ni la del agente de prueba.
 
-## Mapa en 3D, más adelante
+## La oficina en 3D
 
-El plano 2D está aislado en `src/components/office/OfficeMap.tsx`. Ahí se puede sustituir `OfficeMap2D` por una vista 3D. Las salas, la presencia y el chat no dependen del dibujo.
+La vista principal es un plano isométrico en el navegador (three.js). Los escritorios de la sala crecen con el número de agentes. **Plano** deja el mapa 2D anterior. El cambio de vista está en `src/components/office/OfficeMap.tsx`.
 
 ## Si algo falla
 
